@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DC2 Studio · Arquitectura y Urbanismo</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f1318; font-family: Arial, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1318; }
+    ::-webkit-scrollbar-thumb { background: #2e6da4; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+const LOGO_B64 = "data:image/jpeg;base64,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";
+
+const COLORS = {
+  bg: "#0f1318",
+  bgCard: "#161c24",
+  bgHover: "#1e2733",
+  tile: "#1a2535",
+  tileLight: "#223044",
+  accent: "#2e6da4",
+  accentLight: "#3d89cc",
+  accentGlow: "#1a4a73",
+  border: "#2a3545",
+  borderLight: "#3a4f68",
+  textPrimary: "#e8edf5",
+  textSecondary: "#8fa3bc",
+  textMuted: "#546880",
+  slate: "#334a63",
+  slateLight: "#4a6683",
+};
+
+const sections = [
+  { id: "quienes", label: "Quiénes Somos", icon: "🏛" },
+  { id: "estrategia", label: "Estrategia", icon: "🎯" },
+  { id: "vision", label: "Visión & Misión", icon: "🔭" },
+  { id: "propuesta", label: "Servicios", icon: "📋" },
+  { id: "portafolio", label: "Portafolio", icon: "🗂" },
+  { id: "tramites", label: "Trámites", icon: "📑" },
+  { id: "plus", label: "Nuestro Plus", icon: "⭐" },
+  { id: "licencias", label: "Licencias LU", icon: "📜" },
+  { id: "contacto", label: "Contáctanos", icon: "✉️" },
+];
+
+const servicios = [
+  {
+    num: "01",
+    title: "Diseño y Estudios Técnicos",
+    target: "Constructoras, desarrolladores y clientes con lotes vacíos",
+    desc: "No solo proyectamos espacios, construimos viabilidad. Coordinación integral de diseños arquitectónicos y estudios técnicos rigurosos.",
+    items: ["Suelos y cálculos estructurales", "Diseños hidrosanitarios", "Bioclimática", "Coordinación técnica integral"],
+    color: "#1e3a5f",
+  },
+  {
+    num: "02",
+    title: "Gestión de Licencias ante Curadurías",
+    target: "Propietarios que necesitan construir, ampliar o legalizar",
+    desc: "Expertos en acompañamiento administrativo. Gestionamos licencias de construcción, parcelación, subdivisión y reconocimiento de edificaciones.",
+    items: ["Obra nueva, ampliación, adecuación", "Parcelación y subdivisión", "Reconocimiento de edificaciones", "Planos de propiedad horizontal"],
+    color: "#1a3350",
+  },
+  {
+    num: "03",
+    title: "Planeación, Catastro e Infraestructura",
+    target: "Desarrolladores urbanos y gestores de proyectos de ciudad",
+    desc: "Aliados estratégicos ante las Secretarías de Planeación e Infraestructura. Del certificado de nomenclatura hasta la liquidación de obligaciones urbanísticas.",
+    items: ["Certificados de nomenclatura", "Fichas catastrales", "Liquidación de obligaciones urbanísticas", "Recibo material de áreas de cesión"],
+    color: "#162e47",
+  },
+  {
+    num: "04",
+    title: "Consultoría Ambiental y Trámites Especializados",
+    target: "Proyectos industriales, rurales o con alto impacto ambiental",
+    desc: "La sostenibilidad es un requisito legal ineludible. Gestionamos todos los permisos ambientales y certificados especializados.",
+    items: ["Permisos de vertimientos y cauces", "Licencias ambientales", "Aprovechamiento forestal", "Certificados de alturas (Aeronáutica Civil)"],
+    color: "#12293f",
+  },
+  {
+    num: "05",
+    title: "Ordenamiento Territorial y Gestión del Suelo",
+    target: "Grandes inversionistas, propietarios de tierras y entes públicos",
+    desc: "Miramos el territorio a gran escala. Formulación de instrumentos de gestión del suelo como Planes Parciales y actualizaciones de POT.",
+    items: ["Planes Parciales", "EOT / PBOT / POT", "Instrumentos de gestión del suelo", "Áreas de preservación de infraestructura"],
+    color: "#0f2438",
+  },
+  {
+    num: "06",
+    title: "Propiedad Horizontal y Saneamiento",
+    target: "Edificios terminados, unidades residenciales y comercio",
+    desc: "El cierre exitoso de un proyecto depende de su correcta legalización. Gestionamos planos de propiedad horizontal y saneamiento administrativo.",
+    items: ["Planos RPH", "Saneamiento administrativo", "Matrícula inmobiliaria", "Comercialización y entrega final"],
+    color: "#0d2133",
+  },
+];
+
+const tramiteGroups = [
+  {
+    title: "Curadurías Urbanas",
+    icon: "🏗",
+    items: [
+      "Licencia de urbanización (Desarrollo, Saneamiento, Reurbanización)",
+      "Licencia de construcción (Obra nueva, Ampliación, Modificación, Adecuación)",
+      "Licencias de reconocimiento",
+      "Licencia de parcelación",
+      "Licencia de subdivisión urbana o rural",
+      "Planos de RPH (Propiedad Horizontal)",
+      "Autorización de movimiento de tierras",
+      "Aprobación de piscinas",
+      "Prórrogas y revalidaciones",
+    ],
+  },
+  {
+    title: "Depto. Administrativo de Planeación",
+    icon: "📐",
+    items: [
+      "Licencia de intervención del espacio público",
+      "Alineamientos y consulta de vías obligadas",
+      "Conceptos de norma urbanística",
+      "Solicitud de determinantes de diseño",
+      "PQRS (Peticiones, Quejas, Reclamos, Solicitudes)",
+    ],
+  },
+  {
+    title: "Secretaría de Infraestructura Física",
+    icon: "🏙",
+    items: [
+      "Incorporación y recibo material de áreas de cesión pública",
+      "Acta de inventario de espacio público",
+      "Solicitud permiso de rotura del Espacio Público",
+    ],
+  },
+  {
+    title: "Secretaría de Medio Ambiente",
+    icon: "🌿",
+    items: [
+      "Aprobación de estudios técnicos hidrológicos",
+      "Diseño de manejo de aguas superficiales",
+      "Ingreso de individuos arbóreos al sistema SAU",
+    ],
+  },
+  {
+    title: "Autoridades Ambientales",
+    icon: "🌱",
+    items: [
+      "Aprovechamiento forestal (árboles aislados)",
+      "Licencia ambiental",
+      "Permiso de ocupación de cauce",
+      "Permiso de vertimientos",
+      "Permiso de tala y poda",
+      "Red de conectividad",
+    ],
+  },
+  {
+    title: "Secretaría de Gestión y Control",
+    icon: "📊",
+    items: [
+      "Certificado de nomenclatura y plano predial",
+      "Ficha catastral del lote-predio",
+      "Certificados catastrales y estratificación",
+      "Liquidación y equivalencia de obligaciones urbanísticas",
+      "Viabilidad para recibo de áreas de cesión pública",
+      "Aprobación de diseño de alumbrado público",
+    ],
+  },
+  {
+    title: "Aeronáutica Civil",
+    icon: "✈️",
+    items: ["Certificado de alturas en cono de aproximación", "Coordenadas para trámite aeronáutico"],
+  },
+  {
+    title: "Ordenamiento Territorial",
+    icon: "🗺",
+    items: [
+      "Consultas POT y Normas Urbanísticas",
+      "Formulación EOT / PBOT / POT",
+      "Instrumentos de Gestión del Suelo",
+      "Planes parciales",
+      "Áreas de preservación de infraestructura",
+    ],
+  },
+];
+
+const disenoItems = {
+  left: [
+    { title: "Diseños Arquitectónicos", items: ["Uso residencial", "Uso institucional", "Uso industrial", "Uso comercial", "Uso deportivo", "Urbanismo y espacio público"] },
+    { title: "Coordinación Técnica", items: ["Gestión integral de especialidades", "Compatibilización de diseños"] },
+  ],
+  right: [
+    { title: "Estudios Técnicos", items: ["Suelos", "Estudios de detalle (DAGRD)", "Hidrológicos e hidráulicos", "Ambientales"] },
+    { title: "Diseños Técnicos", items: ["Estructurales", "Hidrosanitarios e hidráulicos", "Eléctricos", "Bioclimáticos"] },
+  ],
+};
+
+function DC2App() {
+  const [active, setActive] = useState("quienes");
+  const [hoveredServicio, setHoveredServicio] = useState(null);
+  const [hoveredTramite, setHoveredTramite] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [formData, setFormData] = useState({ nombre: "", telefono: "", email: "", solicitud: "", archivo: null });
+  const [formEnviado, setFormEnviado] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [active]);
+
+  const styles = {
+    root: {
+      fontFamily: "'Arial', 'Helvetica', sans-serif",
+      background: COLORS.bg,
+      color: COLORS.textPrimary,
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+    },
+    header: {
+      background: `linear-gradient(135deg, #07101a 0%, #0d1825 50%, #091420 100%)`,
+      borderBottom: `2px solid ${COLORS.accent}55`,
+      padding: isMobile ? "0 1rem" : "0 2.5rem",
+      position: "sticky",
+      top: 0,
+      zIndex: 100,
+      boxShadow: "0 6px 40px rgba(0,0,0,0.7)",
+    },
+    headerInner: {
+      maxWidth: "1280px",
+      margin: "0 auto",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      height: isMobile ? "64px" : "90px",
+    },
+    logo: {
+      display: "flex",
+      alignItems: "center",
+      gap: "16px",
+    },
+    logoImg: {
+      height: "64px",
+      width: "auto",
+      filter: "brightness(0) invert(1) opacity(0.9)",
+    },
+    logoText: {
+      display: "flex",
+      flexDirection: "column",
+      borderLeft: `1px solid ${COLORS.border}`,
+      paddingLeft: "16px",
+    },
+    logoName: {
+      fontSize: isMobile ? "1rem" : "1.35rem",
+      fontWeight: "bold",
+      letterSpacing: "0.12em",
+      color: COLORS.textPrimary,
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+      textTransform: "uppercase",
+      lineHeight: 1.1,
+    },
+    logoSub: {
+      fontSize: isMobile ? "0.5rem" : "0.62rem",
+      letterSpacing: "0.28em",
+      color: COLORS.accentLight,
+      textTransform: "uppercase",
+      fontFamily: "'Arial', sans-serif",
+      marginTop: "3px",
+    },
+    nav: {
+      display: "flex",
+      gap: "3px",
+      alignItems: "center",
+    },
+    navBtn: (isActive) => ({
+      padding: "10px 20px",
+      borderRadius: "6px",
+      border: isActive ? "none" : `1px solid transparent`,
+      cursor: "pointer",
+      fontSize: "0.92rem",
+      fontWeight: "900",
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+      transition: "all 0.25s ease",
+      background: isActive
+        ? `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accentGlow})`
+        : "transparent",
+      color: isActive ? "#fff" : COLORS.textSecondary,
+      boxShadow: isActive ? `0 0 20px ${COLORS.accentGlow}88` : "none",
+      textShadow: isActive ? "0 1px 4px rgba(0,0,0,0.4)" : "none",
+    }),
+    main: {
+      flex: 1,
+      overflowY: "auto",
+    },
+    hero: {
+      background: `linear-gradient(135deg, #0a1a2e 0%, #0f2040 30%, #132843 60%, #0d1e30 100%)`,
+      padding: isMobile ? "3rem 1rem 2.5rem" : "5rem 2rem 4rem",
+      textAlign: "center",
+      position: "relative",
+      overflow: "hidden",
+      borderBottom: `1px solid ${COLORS.border}`,
+    },
+    heroGrid: {
+      position: "absolute",
+      inset: 0,
+      backgroundImage: `
+        linear-gradient(${COLORS.border}33 1px, transparent 1px),
+        linear-gradient(90deg, ${COLORS.border}33 1px, transparent 1px)
+      `,
+      backgroundSize: "60px 60px",
+      opacity: 0.4,
+    },
+    heroTitle: {
+      fontSize: isMobile ? "2.2rem" : "clamp(2.5rem, 6vw, 4.5rem)",
+      fontWeight: "900",
+      letterSpacing: "0.12em",
+      color: COLORS.textPrimary,
+      marginBottom: "0.5rem",
+      position: "relative",
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+      textTransform: "uppercase",
+    },
+    heroAccent: {
+      color: COLORS.accentLight,
+      textShadow: `0 0 40px ${COLORS.accent}88`,
+    },
+    heroSubtitle: {
+      fontSize: "0.85rem",
+      letterSpacing: "0.45em",
+      color: COLORS.textMuted,
+      textTransform: "uppercase",
+      marginBottom: "1.5rem",
+      position: "relative",
+      fontFamily: "'Arial', sans-serif",
+    },
+    heroBadge: {
+      display: "inline-block",
+      padding: "10px 28px",
+      background: `linear-gradient(135deg, ${COLORS.accent}33, ${COLORS.accentGlow}33)`,
+      border: `1px solid ${COLORS.accent}66`,
+      borderRadius: "30px",
+      fontSize: "0.85rem",
+      color: COLORS.accentLight,
+      letterSpacing: "0.1em",
+      position: "relative",
+      fontFamily: "'Arial', sans-serif",
+    },
+    content: {
+      maxWidth: "1280px",
+      margin: "0 auto",
+      padding: isMobile ? "1.5rem 1rem" : "3rem 2rem",
+    },
+    sectionTitle: {
+      fontSize: isMobile ? "1.4rem" : "1.9rem",
+      fontWeight: "900",
+      color: COLORS.textPrimary,
+      marginBottom: "0.5rem",
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+    },
+    sectionLine: {
+      width: "60px",
+      height: "3px",
+      background: `linear-gradient(90deg, ${COLORS.accent}, transparent)`,
+      marginBottom: "2.5rem",
+      borderRadius: "2px",
+    },
+    card: {
+      background: `linear-gradient(135deg, ${COLORS.bgCard} 0%, ${COLORS.tile} 100%)`,
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: "12px",
+      padding: isMobile ? "1.25rem" : "2rem",
+      marginBottom: "1.5rem",
+    },
+    twoCol: {
+      display: "grid",
+      gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+      gap: isMobile ? "1rem" : "2rem",
+    },
+    quoteBox: {
+      background: `linear-gradient(135deg, ${COLORS.accentGlow}22, ${COLORS.slate}33)`,
+      border: `1px solid ${COLORS.accent}44`,
+      borderLeft: `4px solid ${COLORS.accent}`,
+      borderRadius: "0 8px 8px 0",
+      padding: "1.5rem 2rem",
+      marginBottom: "2rem",
+    },
+    quoteText: {
+      fontSize: "1.1rem",
+      color: COLORS.textSecondary,
+      fontStyle: "italic",
+      lineHeight: 1.7,
+      fontFamily: "'Arial', sans-serif",
+    },
+    quoteAuthor: {
+      fontSize: "0.8rem",
+      color: COLORS.accentLight,
+      marginTop: "0.5rem",
+      letterSpacing: "0.1em",
+    },
+    servicioCard: (isHovered, color) => ({
+      background: isHovered
+        ? `linear-gradient(135deg, ${color}dd 0%, ${COLORS.tileLight} 100%)`
+        : `linear-gradient(135deg, ${COLORS.bgCard} 0%, ${COLORS.tile} 100%)`,
+      border: `1px solid ${isHovered ? COLORS.accentLight + "66" : COLORS.border}`,
+      borderRadius: "12px",
+      padding: "1.8rem",
+      marginBottom: "1.2rem",
+      transition: "all 0.3s ease",
+      cursor: "default",
+      boxShadow: isHovered ? `0 8px 30px ${COLORS.accentGlow}44` : "none",
+    }),
+    numBadge: {
+      display: "inline-block",
+      background: `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accentGlow})`,
+      color: "#fff",
+      padding: "4px 12px",
+      borderRadius: "4px",
+      fontSize: "0.75rem",
+      letterSpacing: "0.1em",
+      marginBottom: "0.8rem",
+      fontFamily: "'Arial', sans-serif",
+    },
+    servicioTitle: {
+      fontSize: isMobile ? "1.1rem" : "1.35rem",
+      color: COLORS.textPrimary,
+      fontWeight: "900",
+      marginBottom: "0.4rem",
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+      letterSpacing: "0.03em",
+      textTransform: "uppercase",
+    },
+    servicioTarget: {
+      fontSize: "0.75rem",
+      color: COLORS.accentLight,
+      letterSpacing: "0.08em",
+      marginBottom: "0.8rem",
+      textTransform: "uppercase",
+      fontFamily: "'Arial', sans-serif",
+    },
+    servicioDesc: {
+      fontSize: "1rem",
+      color: COLORS.textSecondary,
+      lineHeight: 1.7,
+      marginBottom: "1rem",
+      fontFamily: "'Arial', sans-serif",
+    },
+    pillList: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "8px",
+    },
+    pill: {
+      background: `${COLORS.accent}22`,
+      border: `1px solid ${COLORS.accent}44`,
+      borderRadius: "20px",
+      padding: "4px 12px",
+      fontSize: "0.75rem",
+      color: COLORS.accentLight,
+      fontFamily: "'Arial', sans-serif",
+    },
+    tramiteGrid: {
+      display: "grid",
+      gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill, minmax(300px, 1fr))",
+      gap: "1.2rem",
+    },
+    tramiteCard: (isHovered) => ({
+      background: isHovered
+        ? `linear-gradient(135deg, ${COLORS.tileLight} 0%, ${COLORS.bgHover} 100%)`
+        : `linear-gradient(135deg, ${COLORS.bgCard} 0%, ${COLORS.tile} 100%)`,
+      border: `1px solid ${isHovered ? COLORS.borderLight : COLORS.border}`,
+      borderRadius: "10px",
+      padding: "1.5rem",
+      transition: "all 0.3s ease",
+      cursor: "default",
+    }),
+    tramiteTitle: {
+      fontSize: "1.1rem",
+      fontWeight: "900",
+      color: COLORS.textPrimary,
+      marginBottom: "1rem",
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+    },
+    tramiteItem: {
+      fontSize: "0.95rem",
+      color: COLORS.textSecondary,
+      padding: "4px 0",
+      borderBottom: `1px solid ${COLORS.border}44`,
+      lineHeight: 1.5,
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "6px",
+      fontFamily: "'Arial', sans-serif",
+    },
+    dot: {
+      width: "5px",
+      height: "5px",
+      background: COLORS.accent,
+      borderRadius: "50%",
+      marginTop: "6px",
+      flexShrink: 0,
+    },
+    footer: {
+      background: `linear-gradient(135deg, #070d15 0%, #0a1520 50%, #070c14 100%)`,
+      borderTop: `1px solid ${COLORS.border}`,
+      padding: "3rem 2rem",
+      textAlign: "center",
+    },
+    footerLogo: {
+      fontSize: isMobile ? "1.2rem" : "1.6rem",
+      fontWeight: "900",
+      color: COLORS.textPrimary,
+      marginBottom: "0.3rem",
+      letterSpacing: "0.18em",
+      textTransform: "uppercase",
+      fontFamily: "'Arial Black', 'Arial', sans-serif",
+    },
+    footerSub: {
+      fontSize: isMobile ? "0.58rem" : "0.7rem",
+      letterSpacing: "0.25em",
+      color: COLORS.accentLight,
+      textTransform: "uppercase",
+      marginBottom: isMobile ? "1rem" : "2rem",
+      fontFamily: "'Arial', sans-serif",
+    },
+    footerDivider: {
+      width: "80px",
+      height: "1px",
+      background: `linear-gradient(90deg, transparent, ${COLORS.accent}, transparent)`,
+      margin: "1.5rem auto",
+    },
+    contactGrid: {
+      display: "flex",
+      justifyContent: "center",
+      gap: isMobile ? "1rem" : "2rem",
+      flexWrap: "wrap",
+      marginBottom: "1.5rem",
+      flexDirection: isMobile ? "column" : "row",
+      alignItems: isMobile ? "center" : "flex-start",
+    },
+    contactItem: {
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      color: COLORS.textSecondary,
+      fontSize: isMobile ? "0.78rem" : "0.85rem",
+      fontFamily: "'Arial', sans-serif",
+    },
+    contactIcon: {
+      width: "32px",
+      height: "32px",
+      background: `${COLORS.accent}22`,
+      border: `1px solid ${COLORS.accent}44`,
+      borderRadius: "6px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "14px",
+    },
+    footerTagline: {
+      fontSize: "0.75rem",
+      color: COLORS.textMuted,
+      letterSpacing: "0.1em",
+      fontFamily: "'Arial', sans-serif",
+    },
+    infoGrid: {
+      display: "grid",
+      gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+      gap: isMobile ? "0.75rem" : "1.5rem",
+      marginBottom: "2rem",
+    },
+    infoBox: {
+      background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`,
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: "10px",
+      padding: "1.5rem",
+    },
+    infoBoxTitle: {
+      fontSize: "0.7rem",
+      letterSpacing: "0.2em",
+      textTransform: "uppercase",
+      color: COLORS.accentLight,
+      marginBottom: "0.8rem",
+      fontFamily: "'Arial', sans-serif",
+    },
+    infoBoxText: {
+      fontSize: "1rem",
+      color: COLORS.textSecondary,
+      lineHeight: 1.7,
+      fontFamily: "'Arial', sans-serif",
+    },
+    stepFlow: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "0",
+    },
+    stepItem: {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "16px",
+      padding: "1rem 0",
+      borderLeft: `2px dashed ${COLORS.border}`,
+      paddingLeft: "1.5rem",
+      position: "relative",
+    },
+    stepDot: (filled) => ({
+      width: "14px",
+      height: "14px",
+      borderRadius: "50%",
+      background: filled ? `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accentLight})` : COLORS.bgCard,
+      border: `2px solid ${COLORS.accent}`,
+      position: "absolute",
+      left: "-8px",
+      top: "18px",
+      flexShrink: 0,
+    }),
+    stepText: {
+      fontSize: "0.88rem",
+      color: COLORS.textSecondary,
+      fontFamily: "'Arial', sans-serif",
+      lineHeight: 1.5,
+    },
+  };
+
+  const renderSection = () => {
+    switch (active) {
+      case "quienes":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Quiénes Somos y Qué Nos Mueve</h2>
+            <div style={styles.sectionLine} />
+            <div style={styles.quoteBox}>
+              <p style={styles.quoteText}>
+                "La arquitectura da forma a los edificios; el urbanismo da forma a la vida que ocurre entre ellos."
+              </p>
+              <p style={styles.quoteAuthor}>— Inspirada en Jan Gehl</p>
+            </div>
+            <div style={styles.card}>
+              <p style={{ ...styles.infoBoxText, marginBottom: "1.2rem", fontSize: "0.95rem", lineHeight: 1.8 }}>
+                En <strong style={{ color: COLORS.accentLight }}>DC2 STUDIO</strong>, somos una firma de arquitectura y urbanismo dedicada a la consultoría integral. Nuestra misión es estructurar proyectos y brindar asesoría técnica y jurídica en temas de infraestructura, siempre partiendo de los sueños, necesidades y posibilidades económicas de nuestros clientes, sin olvidar nuestra responsabilidad con las necesidades colectivas de la sociedad.
+              </p>
+              <p style={{ ...styles.infoBoxText, fontSize: "0.95rem", lineHeight: 1.8 }}>
+                Nos proyectamos como una firma reconocida, líder en proyectos públicos y privados que destacan por su gran desarrollo técnico y calidad estética. Nos definimos por ser un equipo <strong style={{ color: COLORS.accentLight }}>responsable, creativo, humano, intuitivo y propositivo.</strong>
+              </p>
+            </div>
+            <div style={styles.infoGrid}>
+              {[
+                { label: "Alcance", text: "Medellín y toda Colombia" },
+                { label: "Especialidad", text: "Consultoría técnica y jurídica en infraestructura" },
+                { label: "Enfoque", text: "Proyectos públicos y privados de alta complejidad" },
+                { label: "Valores", text: "Responsabilidad, creatividad, humanidad, propositividad" },
+              ].map((item, i) => (
+                <div key={i} style={styles.infoBox}>
+                  <p style={styles.infoBoxTitle}>{item.label}</p>
+                  <p style={styles.infoBoxText}>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "estrategia":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Nuestra Estrategia Diferencial</h2>
+            <div style={styles.sectionLine} />
+            {[
+              {
+                icon: "⚖️",
+                title: "Asesoría Todo en Uno",
+                text: "No solo dibujamos planos; resolvemos problemas legales y técnicos ante entidades estatales. Una solución integral para cada proyecto.",
+              },
+              {
+                icon: "📜",
+                title: "Dominio Normativo",
+                text: "Aprovechamos la complejidad de las normas urbanísticas para que nuestros clientes no tengan que preocuparse por la 'tramitología'. Nosotros lo gestionamos todo.",
+              },
+              {
+                icon: "🔄",
+                title: "Actualización Permanente",
+                text: "Nos mantenemos siempre actualizados ante los cambios en el Plan de Ordenamiento Territorial para garantizar la viabilidad de cada proyecto.",
+              },
+            ].map((item, i) => (
+              <div key={i} style={{ ...styles.card, display: "flex", gap: "1.5rem", alignItems: "flex-start", marginBottom: "1.2rem" }}>
+                <div style={{ fontSize: "2rem", flexShrink: 0 }}>{item.icon}</div>
+                <div>
+                  <h3 style={{ color: COLORS.accentLight, fontSize: "1.25rem", marginBottom: "0.5rem", fontFamily: "'Arial Black', 'Arial', sans-serif", textTransform: "uppercase", letterSpacing: "0.04em" }}>{item.title}</h3>
+                  <p style={{ ...styles.infoBoxText, fontSize: "0.9rem" }}>{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+
+      case "vision":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Visión & Misión</h2>
+            <div style={styles.sectionLine} />
+            <div style={styles.twoCol}>
+              <div>
+                <div style={{ ...styles.infoBox, marginBottom: "1.5rem" }}>
+                  <p style={styles.infoBoxTitle}>🔭 Nuestra Visión</p>
+                  <p style={{ ...styles.infoBoxText, fontSize: "0.95rem", lineHeight: 1.8 }}>
+                    Ser una firma de arquitectura reconocida, distinguida por liderar proyectos públicos y privados con gran desarrollo técnico y calidad, pero sobre todo conscientes de la importancia del componente urbano-social.
+                  </p>
+                </div>
+                <div style={styles.quoteBox}>
+                  <p style={styles.quoteText}>"La arquitectura da forma a los edificios; el urbanismo da forma a la vida que ocurre entre ellos."</p>
+                  <p style={styles.quoteAuthor}>— Jan Gehl</p>
+                </div>
+              </div>
+              <div>
+                <div style={{ ...styles.infoBox, marginBottom: "1.5rem" }}>
+                  <p style={styles.infoBoxTitle}>🎯 Nuestra Misión</p>
+                  <p style={{ ...styles.infoBoxText, fontSize: "0.95rem", lineHeight: 1.8 }}>
+                    Nuestra firma está enfocada en estructurar proyectos y brindar asesoría técnica y jurídica en temas de infraestructura, basados en las necesidades, sueños y posibilidades económicas de nuestros clientes y en las necesidades colectivas de la sociedad.
+                  </p>
+                </div>
+                <div style={styles.quoteBox}>
+                  <p style={styles.quoteText}>"El verdadero desarrollo inmobiliario no transforma terrenos, transforma territorios."</p>
+                  <p style={styles.quoteAuthor}>— DC2 Studio</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case "propuesta":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Servicios</h2>
+            <div style={styles.sectionLine} />
+            <p style={{ ...styles.infoBoxText, marginBottom: "2rem", fontSize: "0.95rem" }}>
+              Ofrecemos seis líneas de servicio especializadas que cubren el ciclo completo de cualquier proyecto de construcción o desarrollo urbano.
+            </p>
+            {servicios.map((s, i) => (
+              <div
+                key={i}
+                style={styles.servicioCard(hoveredServicio === i, s.color)}
+                onMouseEnter={() => setHoveredServicio(i)}
+                onMouseLeave={() => setHoveredServicio(null)}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem" }}>
+                  <div style={{ flex: 1 }}>
+                    <span style={styles.numBadge}>{s.num}</span>
+                    <h3 style={styles.servicioTitle}>{s.title}</h3>
+                    <p style={styles.servicioTarget}>→ {s.target}</p>
+                    <p style={styles.servicioDesc}>{s.desc}</p>
+                  </div>
+                </div>
+                <div style={styles.pillList}>
+                  {s.items.map((item, j) => (
+                    <span key={j} style={styles.pill}>{item}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+
+      case "portafolio":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Portafolio de Servicios</h2>
+            <div style={styles.sectionLine} />
+            <p style={{ ...styles.infoBoxText, marginBottom: "2rem", fontSize: "0.95rem" }}>
+              Nos encargamos de todas las etapas de su proyecto, desde la idea inicial hasta la legalización final.
+            </p>
+            <div style={styles.twoCol}>
+              {[...disenoItems.left, ...disenoItems.right].map((group, i) => (
+                <div key={i} style={styles.infoBox}>
+                  <p style={styles.infoBoxTitle}>{group.title}</p>
+                  {group.items.map((item, j) => (
+                    <div key={j} style={styles.tramiteItem}>
+                      <div style={styles.dot} />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "tramites":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Gestión de Trámites</h2>
+            <div style={styles.sectionLine} />
+            <p style={{ ...styles.infoBoxText, marginBottom: "2rem", fontSize: "0.95rem" }}>
+              Facilitamos su camino ante las entidades del Estado mediante acompañamiento administrativo completo.
+            </p>
+            <div style={styles.tramiteGrid}>
+              {tramiteGroups.map((group, i) => (
+                <div
+                  key={i}
+                  style={styles.tramiteCard(hoveredTramite === i)}
+                  onMouseEnter={() => setHoveredTramite(i)}
+                  onMouseLeave={() => setHoveredTramite(null)}
+                >
+                  <div style={styles.tramiteTitle}>
+                    <span style={{ fontSize: "1.2rem" }}>{group.icon}</span>
+                    {group.title}
+                  </div>
+                  {group.items.map((item, j) => (
+                    <div key={j} style={{ ...styles.tramiteItem, borderBottom: j < group.items.length - 1 ? `1px solid ${COLORS.border}44` : "none" }}>
+                      <div style={styles.dot} />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "plus":
+        return (
+          <div>
+            <h2 style={styles.sectionTitle}>Nuestro Plus</h2>
+            <div style={styles.sectionLine} />
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? "1rem" : "2rem" }}>
+              <div>
+                <div style={{ ...styles.card, marginBottom: "1.5rem" }}>
+                  <h3 style={{ color: COLORS.accentLight, marginBottom: "1rem", fontFamily: "'Arial Black', 'Arial', sans-serif", fontSize: "1.35rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    ⭐ Obligaciones Urbanísticas
+                  </h3>
+                  <p style={{ ...styles.infoBoxText, marginBottom: "1rem" }}>
+                    En el marco del crecimiento urbano y la constante actualización normativa en ciudades como Medellín, la gestión adecuada de las obligaciones urbanísticas se ha convertido en un factor determinante para la viabilidad técnica y financiera de los proyectos inmobiliarios.
+                  </p>
+                  <p style={styles.infoBoxText}>
+                    DC2 Arquitectura incorpora el servicio de Trámite de Obligaciones Urbanísticas para <strong style={{ color: COLORS.accentLight }}>estructurar, liquidar y gestionar estratégicamente</strong> las cargas derivadas del desarrollo del suelo, garantizando cumplimiento normativo, optimización de costos y reducción de riesgos legales.
+                  </p>
+                </div>
+                <div style={styles.card}>
+                  <h3 style={{ color: COLORS.accentLight, marginBottom: "1rem", fontFamily: "'Arial Black', 'Arial', sans-serif", fontSize: "1.35rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    🏡 Compra y Venta de Inmuebles
+                  </h3>
+                  <p style={{ ...styles.infoBoxText, marginBottom: "1rem" }}>
+                    El mercado inmobiliario actual exige un enfoque analítico y estratégico. La compra y venta de inmuebles requiere comprensión normativa, análisis del potencial constructivo y estructuración financiera.
+                  </p>
+                  <p style={styles.infoBoxText}>
+                    DC2 Arquitectura amplía su portafolio con este servicio, integrando su experiencia en desarrollo territorial para ofrecer un <strong style={{ color: COLORS.accentLight }}>acompañamiento integral que va más allá de la comercialización tradicional.</strong>
+                  </p>
+                </div>
+              </div>
+              <div>
+                <div style={styles.infoBox}>
+                  <p style={styles.infoBoxTitle}>Proceso de Obligaciones Urbanísticas</p>
+                  <div style={styles.stepFlow}>
+                    {[
+                      { text: "Presentación de propuesta de compensación", filled: true },
+                      { text: "Visitas de campo e informes técnicos", filled: true },
+                      { text: "Análisis de las condiciones de aprobación", filled: true },
+                      { text: "Seguimiento al proceso de aceptación", filled: false },
+                      { text: "Propuesta de diseño y estudios técnicos", filled: false },
+                      { text: "Verificación y superposición con planos POT", filled: false },
+                      { text: "Solicitud de aprobación y recibos", filled: false },
+                    ].map((step, i) => (
+                      <div key={i} style={styles.stepItem}>
+                        <div style={styles.stepDot(step.filled)} />
+                        <p style={styles.stepText}>{step.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case "licencias":
+        return (
+          <div>
+            {/* HERO LICENCIAS */}
+            <div style={{
+              background: `linear-gradient(135deg, #0d1e30 0%, #1a2535 50%, #0f1318 100%)`,
+              borderRadius: "14px",
+              padding: isMobile ? "1.5rem 1rem" : "2.5rem 2rem",
+              marginBottom: "2rem",
+              borderLeft: `5px solid ${COLORS.accent}`,
+              position: "relative",
+              overflow: "hidden",
+            }}>
+              <div style={{ position: "absolute", top: 0, right: 0, width: "200px", height: "100%", background: `linear-gradient(270deg, ${COLORS.accent}11, transparent)` }} />
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1rem" }}>
+                <span style={{ fontSize: isMobile ? "1.5rem" : "2rem" }}>📜</span>
+                <div>
+                  <p style={{ margin: 0, fontSize: "0.7rem", letterSpacing: "0.35em", color: COLORS.textMuted, textTransform: "uppercase" }}>Guía Práctica</p>
+                  <h2 style={{ margin: 0, fontFamily: "'Arial Black', sans-serif", fontSize: isMobile ? "1.1rem" : "1.6rem", color: COLORS.textPrimary, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                    ABC de las <span style={{ color: COLORS.accentLight }}>Licencias Urbanísticas</span>
+                  </h2>
+                </div>
+              </div>
+              <p style={{ margin: 0, color: COLORS.textSecondary, lineHeight: 1.7, maxWidth: "700px", fontSize: isMobile ? "0.88rem" : "1rem" }}>
+                Guía de referencia basada en el Decreto 1077 de 2015. DC2 Arquitectura y Urbanismo gestiona integralmente todos los trámites de licencias urbanísticas en Medellín y Colombia.
+              </p>
+            </div>
+
+            {/* SECCIÓN I: LICENCIAS */}
+            <div style={{ marginBottom: "2rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "1.5rem" }}>
+                <div style={{ width: "6px", height: "36px", background: `linear-gradient(180deg, ${COLORS.accent}, ${COLORS.accentGlow})`, borderRadius: "3px" }} />
+                <h3 style={{ margin: 0, fontFamily: "'Arial Black', sans-serif", fontSize: "1.2rem", color: COLORS.textPrimary, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                  I. Licencias Urbanísticas
+                </h3>
+              </div>
+
+              {/* Qué son */}
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.75rem", marginBottom: "1rem" }}>
+                <h4 style={{ margin: "0 0 0.75rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "1rem", textTransform: "uppercase", letterSpacing: "0.06em" }}>¿Qué son las licencias urbanísticas?</h4>
+                <p style={{ margin: "0 0 0.75rem", color: COLORS.textSecondary, lineHeight: 1.75 }}>
+                  Son las autorizaciones previas requeridas para adelantar obras de urbanización y parcelación de predios, de construcción y demolición de edificaciones, de intervención y ocupación del espacio público, y para realizar el loteo o subdivisión de predios. <span style={{ color: COLORS.textMuted }}>(Decreto 1077 de 2015)</span>
+                </p>
+                <p style={{ margin: 0, color: COLORS.textSecondary, lineHeight: 1.75 }}>
+                  Permiten verificar el cumplimiento de las normas sobre uso y aprovechamiento del suelo establecidas en los respectivos POT y normas urbanísticas municipales.
+                </p>
+              </div>
+
+              {/* Clases de licencia */}
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.75rem", marginBottom: "1rem" }}>
+                <h4 style={{ margin: "0 0 1.25rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "1rem", textTransform: "uppercase", letterSpacing: "0.06em" }}>Clases de licencia</h4>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1rem" }}>
+                  {[
+                    { num: "1", title: "Urbanización", desc: "Autoriza la creación de espacios públicos y privados, vías e infraestructura de servicios en suelo urbano.", mods: "Desarrollo, Saneamiento y Reurbanización" },
+                    { num: "2", title: "Parcelación", desc: "Autoriza la creación de espacios y vías en suelo rural y suburbano.", mods: "Según POT municipal" },
+                    { num: "3", title: "Subdivisión", desc: "Autoriza la división de predios en suelo rural, urbano o de expansión.", mods: "Rural, Urbana y Reloteo" },
+                    { num: "4", title: "Construcción", desc: "Autoriza el desarrollo de edificaciones, circulaciones y zonas comunales.", mods: "Obra Nueva, Ampliación, Adecuación, Modificación, Restauración, Reforzamiento, Demolición, Reconstrucción, Cerramiento" },
+                    { num: "5", title: "Intervención del Espacio Público", desc: "Autoriza la ocupación o intervención de bienes de uso público.", mods: "Ocupación de equipamientos, Intervención, Ocupación temporal de playas" },
+                  ].map((item) => (
+                    <div key={item.num} style={{ background: COLORS.bg, border: `1px solid ${COLORS.border}`, borderRadius: "10px", padding: "1.25rem", borderTop: `3px solid ${COLORS.accent}` }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "0.6rem" }}>
+                        <span style={{ background: COLORS.accent, color: "#fff", borderRadius: "50%", width: "24px", height: "24px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.75rem", fontWeight: "bold", flexShrink: 0 }}>{item.num}</span>
+                        <span style={{ fontFamily: "'Arial Black', sans-serif", fontSize: "0.85rem", color: COLORS.textPrimary, textTransform: "uppercase" }}>{item.title}</span>
+                      </div>
+                      <p style={{ margin: "0 0 0.5rem", color: COLORS.textSecondary, fontSize: "0.97rem", lineHeight: 1.6 }}>{item.desc}</p>
+                      <p style={{ margin: 0, color: COLORS.textMuted, fontSize: "0.75rem" }}>Modalidades: {item.mods}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Responsable + Solicitud */}
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>¿Quién expide las licencias?</h4>
+                  <p style={{ margin: "0 0 0.75rem", color: COLORS.textSecondary, fontSize: "1rem", lineHeight: 1.75 }}>La autoridad municipal o distrital competente. Para descongestionar planeación, los municipios pueden designar <strong style={{ color: COLORS.accentLight }}>Curadores Urbanos</strong>.</p>
+                  <div style={{ background: `${COLORS.accent}22`, border: `1px solid ${COLORS.accent}44`, borderRadius: "8px", padding: "0.75rem" }}>
+                    <p style={{ margin: 0, color: COLORS.accentLight, fontSize: "0.95rem", lineHeight: 1.7 }}>⚠️ Cuando el municipio opte por curadores, debe garantizar al menos <strong>dos de ellos</strong>.</p>
+                  </div>
+                </div>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>¿Cómo se solicita?</h4>
+                  <p style={{ margin: "0 0 0.75rem", color: COLORS.textSecondary, fontSize: "1rem", lineHeight: 1.75 }}>Mediante el <strong style={{ color: COLORS.textPrimary }}>Formulario Único Nacional</strong> (Resolución 0931 de 2012). Se debe adjuntar documentación básica según el Formato de Revisión e Información de Proyectos.</p>
+                  <div style={{ background: `${COLORS.accent}22`, border: `1px solid ${COLORS.accent}44`, borderRadius: "8px", padding: "0.75rem" }}>
+                    <p style={{ margin: 0, color: COLORS.accentLight, fontSize: "0.93rem" }}>⏱ Plazo máximo: <strong>45 días hábiles</strong> desde la radicación completa.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Requisitos */}
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.75rem", marginBottom: "1rem" }}>
+                <h4 style={{ margin: "0 0 1rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>Requisitos mínimos para el trámite</h4>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "0.6rem" }}>
+                  {[
+                    "Certificado de libertad y tradición",
+                    "Formulario Único Nacional (Res. 0931/2012)",
+                    "Copia del documento de identidad o certificado de representación legal",
+                    "Declaración privada del impuesto predial del último año",
+                    "Relación de predios colindantes al proyecto",
+                  ].map((req, i) => (
+                    <div key={i} style={{ display: "flex", gap: "10px", alignItems: "flex-start", background: COLORS.bg, borderRadius: "8px", padding: "0.75rem" }}>
+                      <span style={{ color: COLORS.accent, fontWeight: "bold", fontSize: "1rem", flexShrink: 0 }}>✓</span>
+                      <span style={{ color: COLORS.textSecondary, fontSize: "0.97rem", lineHeight: 1.5 }}>{req}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Vigencias */}
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.75rem", marginBottom: "1rem" }}>
+                <h4 style={{ margin: "0 0 1.25rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>Vigencias de las licencias urbanísticas</h4>
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
+                    <thead>
+                      <tr>
+                        {["Tipo de Licencia", "Vigencia (meses)", "Prórroga (meses)"].map(h => (
+                          <th key={h} style={{ padding: "0.75rem 1rem", textAlign: "left", background: COLORS.accent, color: "#fff", fontFamily: "'Arial Black', sans-serif", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        ["Urbanización (Desarrollo y Reurbanización)", "24", "12"],
+                        ["Parcelación", "24", "12"],
+                        ["Construcción", "24", "12"],
+                        ["Intervención y Ocupación del Espacio Público", "24", "12"],
+                        ["Urbanización + Construcción (mismo acto)", "36", "12"],
+                        ["Subdivisión", "6", "—"],
+                        ["Urbanización modalidad Saneamiento", "12", "No prorrogable"],
+                      ].map(([tipo, meses, prorroga], i) => (
+                        <tr key={i} style={{ background: i % 2 === 0 ? COLORS.bg : `${COLORS.bgCard}88` }}>
+                          <td style={{ padding: "0.65rem 1rem", color: COLORS.textSecondary, borderBottom: `1px solid ${COLORS.border}` }}>{tipo}</td>
+                          <td style={{ padding: "0.65rem 1rem", color: COLORS.accentLight, fontWeight: "bold", textAlign: "center", borderBottom: `1px solid ${COLORS.border}` }}>{meses}</td>
+                          <td style={{ padding: "0.65rem 1rem", color: COLORS.textMuted, textAlign: "center", borderBottom: `1px solid ${COLORS.border}` }}>{prorroga}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* No requieren licencia */}
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.75rem" }}>
+                <h4 style={{ margin: "0 0 1rem", color: COLORS.accentLight, fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>Actuaciones que NO requieren licencia</h4>
+                <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "0.75rem" }}>
+                  {[
+                    { title: "Reparaciones locativas", desc: "Mantenimiento, sustitución o mejora de pisos, cielorrasos, pintura, redes sanitarias, eléctricas o de gas — sin afectar estructura portante ni distribución interior." },
+                    { title: "Proyectos de infraestructura pública", desc: "Aeropuertos, vías, puertos, hidroeléctricas, acueductos, energía, puentes, torres de transmisión ejecutados por entidades del orden nacional, departamental o municipal." },
+                  ].map((item, i) => (
+                    <div key={i} style={{ background: COLORS.bg, border: `1px solid ${COLORS.border}`, borderRadius: "8px", padding: "1rem", borderLeft: `3px solid ${COLORS.accentGlow}` }}>
+                      <p style={{ margin: "0 0 0.4rem", color: COLORS.textPrimary, fontWeight: "bold", fontSize: "0.85rem" }}>{item.title}</p>
+                      <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: "0.95rem", lineHeight: 1.6 }}>{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* SECCIÓN II: CURADORES URBANOS */}
+            <div style={{ marginBottom: "2rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "1.5rem" }}>
+                <div style={{ width: "6px", height: "36px", background: `linear-gradient(180deg, #9b2d7f, #6d1f58)`, borderRadius: "3px" }} />
+                <h3 style={{ margin: 0, fontFamily: "'Arial Black', sans-serif", fontSize: "1.2rem", color: COLORS.textPrimary, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                  II. Curadores Urbanos
+                </h3>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: "#c44d99", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>¿Quién es el curador urbano?</h4>
+                  <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: "1rem", lineHeight: 1.75 }}>Particular que ejerce funciones públicas, encargado de estudiar, tramitar y expedir licencias urbanísticas. Designado mediante concurso por un <strong style={{ color: COLORS.textPrimary }}>período fijo de 5 años</strong>, con posibilidad de reelección previa evaluación de desempeño.</p>
+                </div>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: "#c44d99", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>¿Expensas?</h4>
+                  <p style={{ margin: "0 0 0.75rem", color: COLORS.textSecondary, fontSize: "1rem", lineHeight: 1.75 }}>Son los recursos que cubren los gastos del servicio del curador, incluyendo su equipo de apoyo.</p>
+                  <div style={{ background: `#9b2d7f22`, border: `1px solid #9b2d7f44`, borderRadius: "8px", padding: "0.75rem" }}>
+                    <p style={{ margin: 0, color: "#c44d99", fontSize: "0.93rem" }}>⚠️ Las autoridades municipales <strong>NO pueden cobrar</strong> expensas por trámites de licencias.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.75rem" }}>
+                <h4 style={{ margin: "0 0 1rem", color: "#c44d99", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>Requisitos para ser curador urbano</h4>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "0.6rem" }}>
+                  {[
+                    "Título de arquitecto, ingeniero civil o posgrado en urbanismo o planificación",
+                    "Experiencia laboral mínima de 10 años en desarrollo o planificación urbana",
+                    "No incurrir en causales de inhabilidad o incompatibilidad",
+                    "No haber ejercido como servidor público en el municipio en el último año",
+                    "Acreditar equipo interdisciplinario en materia jurídica, arquitectónica y estructural",
+                    "Acreditar equipos y sistemas compatibles con la administración municipal",
+                  ].map((req, i) => (
+                    <div key={i} style={{ display: "flex", gap: "10px", alignItems: "flex-start", background: COLORS.bg, borderRadius: "8px", padding: "0.75rem" }}>
+                      <span style={{ color: "#c44d99", fontWeight: "bold", flexShrink: 0 }}>✓</span>
+                      <span style={{ color: COLORS.textSecondary, fontSize: "0.97rem", lineHeight: 1.5 }}>{req}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* SECCIÓN III: CONTROL URBANO */}
+            <div style={{ marginBottom: "2rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "1.5rem" }}>
+                <div style={{ width: "6px", height: "36px", background: `linear-gradient(180deg, #3a8a3a, #256625)`, borderRadius: "3px" }} />
+                <h3 style={{ margin: 0, fontFamily: "'Arial Black', sans-serif", fontSize: "1.2rem", color: COLORS.textPrimary, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                  III. Control Urbano
+                </h3>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: "#5cb85c", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>¿Qué es el control urbano?</h4>
+                  <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: "1rem", lineHeight: 1.75 }}>Obligación de los municipios, en cabeza del alcalde, de velar por el cumplimiento de las normas urbanísticas del POT y de las licencias expedidas, mediante inspecciones durante y después de la ejecución de obras.</p>
+                </div>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: "#5cb85c", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>¿Qué comprende?</h4>
+                  {[
+                    "Inspección y vigilancia sobre personas que desarrollen construcción y enajenación de inmuebles",
+                    "Desarrollo de actuaciones administrativas",
+                    "Imposición de sanciones por infracciones urbanísticas y enajenación ilegal",
+                  ].map((item, i) => (
+                    <div key={i} style={{ display: "flex", gap: "8px", marginBottom: "0.5rem" }}>
+                      <span style={{ color: "#5cb85c", flexShrink: 0 }}>▸</span>
+                      <span style={{ color: COLORS.textSecondary, fontSize: "0.97rem", lineHeight: 1.5 }}>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "1rem" }}>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: "#5cb85c", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>Comisión de Veeduría</h4>
+                  <p style={{ margin: "0 0 0.75rem", color: COLORS.textSecondary, fontSize: "0.97rem", lineHeight: 1.6 }}>Organismo que coordina y hace seguimiento a las curadurías urbanas. La integran:</p>
+                  {["Alcalde municipal o distrital", "Representante de asociaciones gremiales del sector", "Personero municipal o su delegado", "Representante Sociedad Colombiana de Arquitectos", "Representante Sociedad Colombiana de Ingenieros"].map((m, i) => (
+                    <div key={i} style={{ display: "flex", gap: "8px", marginBottom: "0.35rem" }}>
+                      <span style={{ color: "#5cb85c", flexShrink: 0 }}>•</span>
+                      <span style={{ color: COLORS.textSecondary, fontSize: "0.95rem" }}>{m}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "12px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 0.75rem", color: "#5cb85c", fontFamily: "'Arial Black', sans-serif", fontSize: "0.9rem", textTransform: "uppercase" }}>Infracciones y Sanciones</h4>
+                  <p style={{ margin: "0 0 0.75rem", color: COLORS.textSecondary, fontSize: "0.97rem", lineHeight: 1.6 }}>Toda actuación que contravenga el POT y las normas urbanísticas. Ejemplo común: ubicación de establecimientos comerciales incumpliendo el uso del suelo.</p>
+                  <div style={{ background: `#3a8a3a22`, border: `1px solid #3a8a3a55`, borderRadius: "8px", padding: "0.75rem" }}>
+                    <p style={{ margin: "0 0 0.4rem", color: "#5cb85c", fontSize: "0.8rem", fontWeight: "bold" }}>Sanciones aplicables:</p>
+                    <p style={{ margin: "0 0 0.3rem", color: COLORS.textSecondary, fontSize: "0.8rem" }}>1. Multas a los responsables (hasta demolición de obras)</p>
+                    <p style={{ margin: 0, color: COLORS.textSecondary, fontSize: "0.8rem" }}>2. Suspensión inmediata de las actuaciones infractoras</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* CTA DC2 */}
+            <div style={{
+              background: `linear-gradient(135deg, ${COLORS.accent}22, ${COLORS.accentGlow}33)`,
+              border: `1px solid ${COLORS.accent}55`,
+              borderRadius: "14px",
+              padding: "2rem",
+              textAlign: "center",
+            }}>
+              <p style={{ margin: "0 0 0.5rem", fontSize: "0.7rem", letterSpacing: "0.3em", color: COLORS.textMuted, textTransform: "uppercase" }}>¿Necesitas gestionar una licencia?</p>
+              <h3 style={{ margin: "0 0 0.75rem", fontFamily: "'Arial Black', sans-serif", fontSize: "1.3rem", color: COLORS.textPrimary, textTransform: "uppercase" }}>
+                DC2 <span style={{ color: COLORS.accentLight }}>Arquitectura y Urbanismo</span>
+              </h3>
+              <p style={{ margin: "0 0 1.5rem", color: COLORS.textSecondary, maxWidth: "560px", marginLeft: "auto", marginRight: "auto", lineHeight: 1.7 }}>
+                Nuestro equipo gestiona integralmente todo el proceso: desde el estudio de factibilidad normativa hasta la expedición de la licencia ante Curadurías, Planeación y demás entidades.
+              </p>
+              <div style={{ display: "flex", justifyContent: "center", gap: "1.5rem", flexWrap: "wrap" }}>
+                {[{ icon: "📞", text: "3246800360" }, { icon: "✉️", text: "dc2arquitecturayurbanismo@gmail.com" }, { icon: "📸", text: "instagram.com/dc2.studio" }].map((c, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: "6px", color: COLORS.accentLight, fontSize: "0.85rem" }}>
+                    <span>{c.icon}</span><span>{c.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
+      case "contacto": {
+        const EMAIL_DC2 = "dc2arquitecturayurbanismo@gmail.com";
+        const inputStyle = {
+          width: "100%", boxSizing: "border-box",
+          background: COLORS.bg, border: `1px solid ${COLORS.border}`,
+          borderRadius: "8px", padding: "0.85rem 1rem",
+          color: COLORS.textPrimary, fontSize: "0.9rem",
+          fontFamily: "'Arial', sans-serif",
+          outline: "none", transition: "border-color 0.2s",
+        };
+        const labelStyle = {
+          display: "block", marginBottom: "0.4rem",
+          color: COLORS.textSecondary, fontSize: "0.78rem",
+          textTransform: "uppercase", letterSpacing: "0.12em",
+          fontFamily: "'Arial', sans-serif",
+        };
+
+        const handleEnviar = () => {
+          const { nombre, telefono, email, solicitud, archivo } = formData;
+          if (!nombre || !telefono || !email || !solicitud) {
+            alert("Por favor completa todos los campos obligatorios.");
+            return;
+          }
+          const archivoInfo = archivo ? `\nArchivo adjunto: ${archivo.name}` : "";
+          const body = encodeURIComponent(
+            `Nombre: ${nombre}\nTeléfono: ${telefono}\nCorreo: ${email}\n\nSolicitud:\n${solicitud}${archivoInfo}`
+          );
+          const subject = encodeURIComponent(`Solicitud de ${nombre} — DC2 Arquitectura`);
+          window.open(`mailto:${EMAIL_DC2}?subject=${subject}&body=${body}`, "_blank");
+          setFormEnviado(true);
+          setTimeout(() => setFormEnviado(false), 5000);
+        };
+
+        return (
+          <div>
+            {/* Hero contacto */}
+            <div style={{
+              background: `linear-gradient(135deg, #0d1e30 0%, #1a2535 50%, #0f1318 100%)`,
+              borderRadius: "14px", padding: "2.5rem 2rem", marginBottom: "2rem",
+              borderLeft: `5px solid ${COLORS.accent}`, position: "relative", overflow: "hidden",
+            }}>
+              <div style={{ position: "absolute", top: 0, right: 0, width: "200px", height: "100%", background: `linear-gradient(270deg, ${COLORS.accent}11, transparent)` }} />
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1rem" }}>
+                <span style={{ fontSize: "2rem" }}>✉️</span>
+                <div>
+                  <p style={{ margin: 0, fontSize: "0.7rem", letterSpacing: "0.35em", color: COLORS.textMuted, textTransform: "uppercase" }}>Estamos para ayudarte</p>
+                  <h2 style={{ margin: 0, fontFamily: "'Arial Black', sans-serif", fontSize: "1.6rem", color: COLORS.textPrimary, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                    <span style={{ color: COLORS.accentLight }}>Contáctanos</span>
+                  </h2>
+                </div>
+              </div>
+              <p style={{ margin: 0, color: COLORS.textSecondary, lineHeight: 1.7, maxWidth: "680px" }}>
+                Cuéntanos tu proyecto o consulta y uno de nuestros especialistas se pondrá en contacto contigo a la brevedad.
+              </p>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 380px", gap: "1.5rem", alignItems: "start" }}>
+
+              {/* FORMULARIO */}
+              <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "14px", padding: "2rem" }}>
+                <h3 style={{ margin: "0 0 1.5rem", fontFamily: "'Arial Black', sans-serif", fontSize: "1rem", color: COLORS.textPrimary, textTransform: "uppercase", letterSpacing: "0.06em" }}>Formulario de Contacto</h3>
+
+                <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                  <div>
+                    <label style={labelStyle}>Nombre completo *</label>
+                    <input
+                      type="text" placeholder="Tu nombre"
+                      value={formData.nombre}
+                      onChange={e => setFormData({ ...formData, nombre: e.target.value })}
+                      style={inputStyle}
+                      onFocus={e => e.target.style.borderColor = COLORS.accent}
+                      onBlur={e => e.target.style.borderColor = COLORS.border}
+                    />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Teléfono *</label>
+                    <input
+                      type="tel" placeholder="Ej: 3001234567"
+                      value={formData.telefono}
+                      onChange={e => setFormData({ ...formData, telefono: e.target.value })}
+                      style={inputStyle}
+                      onFocus={e => e.target.style.borderColor = COLORS.accent}
+                      onBlur={e => e.target.style.borderColor = COLORS.border}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: "1rem" }}>
+                  <label style={labelStyle}>Correo electrónico *</label>
+                  <input
+                    type="email" placeholder="tu@correo.com"
+                    value={formData.email}
+                    onChange={e => setFormData({ ...formData, email: e.target.value })}
+                    style={inputStyle}
+                    onFocus={e => e.target.style.borderColor = COLORS.accent}
+                    onBlur={e => e.target.style.borderColor = COLORS.border}
+                  />
+                </div>
+
+                <div style={{ marginBottom: "1rem" }}>
+                  <label style={labelStyle}>Describe tu solicitud *</label>
+                  <textarea
+                    placeholder="Cuéntanos en qué podemos ayudarte: tipo de proyecto, ubicación, consulta sobre licencias, etc."
+                    value={formData.solicitud}
+                    onChange={e => setFormData({ ...formData, solicitud: e.target.value })}
+                    rows={5}
+                    style={{ ...inputStyle, resize: "vertical", minHeight: "120px" }}
+                    onFocus={e => e.target.style.borderColor = COLORS.accent}
+                    onBlur={e => e.target.style.borderColor = COLORS.border}
+                  />
+                </div>
+
+                <div style={{ marginBottom: "1.5rem" }}>
+                  <label style={labelStyle}>Adjuntar documento (opcional)</label>
+                  <label style={{
+                    display: "flex", alignItems: "center", gap: "12px",
+                    background: COLORS.bg, border: `1px dashed ${COLORS.border}`,
+                    borderRadius: "8px", padding: "0.85rem 1rem", cursor: "pointer",
+                    transition: "border-color 0.2s",
+                  }}
+                    onMouseEnter={e => e.currentTarget.style.borderColor = COLORS.accent}
+                    onMouseLeave={e => e.currentTarget.style.borderColor = COLORS.border}
+                  >
+                    <span style={{ fontSize: "1.3rem" }}>📎</span>
+                    <span style={{ color: formData.archivo ? COLORS.accentLight : COLORS.textMuted, fontSize: "0.87rem", flex: 1 }}>
+                      {formData.archivo ? formData.archivo.name : "Seleccionar archivo (PDF, DWG, IMG...)"}
+                    </span>
+                    {formData.archivo && (
+                      <span
+                        onClick={e => { e.preventDefault(); setFormData({ ...formData, archivo: null }); }}
+                        style={{ color: COLORS.textMuted, fontSize: "1rem", cursor: "pointer", padding: "0 4px" }}
+                      >✕</span>
+                    )}
+                    <input
+                      type="file"
+                      accept=".pdf,.dwg,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                      style={{ display: "none" }}
+                      onChange={e => setFormData({ ...formData, archivo: e.target.files[0] || null })}
+                    />
+                  </label>
+                  <p style={{ margin: "0.4rem 0 0", color: COLORS.textMuted, fontSize: "0.73rem" }}>Formatos aceptados: PDF, DWG, DOC, JPG, PNG, ZIP</p>
+                </div>
+
+                {/* Botón enviar */}
+                <button
+                  onClick={handleEnviar}
+                  style={{
+                    width: "100%", padding: "1rem", borderRadius: "10px", border: "none",
+                    cursor: "pointer", fontFamily: "'Arial Black', sans-serif",
+                    fontSize: "0.95rem", letterSpacing: "0.1em", textTransform: "uppercase",
+                    background: formEnviado
+                      ? `linear-gradient(135deg, #256625, #3a8a3a)`
+                      : `linear-gradient(135deg, ${COLORS.accent}, ${COLORS.accentGlow})`,
+                    color: "#fff",
+                    boxShadow: `0 4px 24px ${COLORS.accent}55`,
+                    transition: "all 0.3s ease",
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "10px",
+                  }}
+                >
+                  <span style={{ fontSize: "1.1rem" }}>{formEnviado ? "✅" : "📨"}</span>
+                  {formEnviado ? "¡Mensaje enviado!" : "Enviar solicitud"}
+                </button>
+
+                {formEnviado && (
+                  <div style={{ marginTop: "1rem", background: `#25662522`, border: `1px solid #3a8a3a55`, borderRadius: "8px", padding: "0.9rem 1rem" }}>
+                    <p style={{ margin: 0, color: "#5cb85c", fontSize: "1rem", lineHeight: 1.7 }}>
+                      ✅ Tu correo se abrió con la información lista. Si no se abrió automáticamente, escríbenos directamente a <strong>dc2arquitecturayurbanismo@gmail.com</strong>
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* SIDEBAR INFO */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "14px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 1.25rem", fontFamily: "'Arial Black', sans-serif", fontSize: "0.85rem", color: COLORS.textPrimary, textTransform: "uppercase", letterSpacing: "0.08em" }}>Información de contacto</h4>
+                  {[
+                    { icon: "📞", label: "Teléfono", value: "3246800360" },
+                    { icon: "✉️", label: "Correo", value: "dc2arquitecturayurbanismo@gmail.com" },
+                    { icon: "📸", label: "Instagram", value: "instagram.com/dc2.studio" },
+                    { icon: "📍", label: "Ciudad", value: "Medellín, Colombia" },
+                  ].map((item, i) => (
+                    <div key={i} style={{ display: "flex", gap: "12px", alignItems: "flex-start", marginBottom: "1rem" }}>
+                      <div style={{ width: "36px", height: "36px", background: `${COLORS.accent}22`, border: `1px solid ${COLORS.accent}44`, borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", flexShrink: 0 }}>{item.icon}</div>
+                      <div>
+                        <p style={{ margin: "0 0 0.15rem", color: COLORS.textMuted, fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.1em" }}>{item.label}</p>
+                        <p style={{ margin: 0, color: COLORS.accentLight, fontSize: "0.97rem", wordBreak: "break-word" }}>{item.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.bgCard}, ${COLORS.tile})`, border: `1px solid ${COLORS.border}`, borderRadius: "14px", padding: "1.5rem" }}>
+                  <h4 style={{ margin: "0 0 1rem", fontFamily: "'Arial Black', sans-serif", fontSize: "0.85rem", color: COLORS.textPrimary, textTransform: "uppercase", letterSpacing: "0.08em" }}>¿En qué te ayudamos?</h4>
+                  {[
+                    "Licencias urbanísticas y de construcción",
+                    "Diseños arquitectónicos y técnicos",
+                    "Trámites ante Curadurías y Planeación",
+                    "Consultoría ambiental y POT",
+                    "Obligaciones urbanísticas",
+                    "Propiedad horizontal",
+                  ].map((s, i) => (
+                    <div key={i} style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "0.55rem" }}>
+                      <span style={{ color: COLORS.accent, fontSize: "0.7rem" }}>▸</span>
+                      <span style={{ color: COLORS.textSecondary, fontSize: "0.97rem" }}>{s}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ background: `linear-gradient(135deg, ${COLORS.accent}22, ${COLORS.accentGlow}33)`, border: `1px solid ${COLORS.accent}44`, borderRadius: "14px", padding: "1.5rem", textAlign: "center" }}>
+                  <p style={{ margin: "0 0 0.4rem", color: COLORS.textMuted, fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.2em" }}>Horario de atención</p>
+                  <p style={{ margin: "0 0 0.2rem", color: COLORS.textPrimary, fontWeight: "bold", fontSize: "0.9rem" }}>Lunes a Viernes</p>
+                  <p style={{ margin: 0, color: COLORS.accentLight, fontSize: "0.85rem" }}>8:00 am – 6:00 pm</p>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div style={styles.root}>
+      {/* HEADER */}
+      <header style={styles.header}>
+        <div style={styles.headerInner}>
+          <div style={styles.logo}>
+            <div style={styles.logoText}>
+              <span style={styles.logoName}>DC2 Studio</span>
+              <span style={styles.logoSub}>Arquitectura y Urbanismo</span>
+            </div>
+          </div>
+          <nav style={styles.nav}>
+            {!isMobile && sections.map((s) => (
+              <button key={s.id} style={styles.navBtn(active === s.id)} onClick={() => setActive(s.id)}>
+                {s.label}
+              </button>
+            ))}
+            {isMobile && (
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                style={{ background: "transparent", border: `1px solid ${COLORS.border}`, borderRadius: "8px", padding: "8px 12px", cursor: "pointer", color: COLORS.textPrimary, fontSize: "1.4rem", lineHeight: 1 }}
+              >
+                {mobileMenuOpen ? "✕" : "☰"}
+              </button>
+            )}
+          </nav>
+        </div>
+
+        {/* MOBILE DROPDOWN MENU */}
+        {isMobile && mobileMenuOpen && (
+          <div style={{ background: "#0d1825", borderTop: `1px solid ${COLORS.border}`, padding: "0.5rem 0", position: "absolute", top: "64px", left: 0, right: 0, zIndex: 200, boxShadow: "0 8px 30px rgba(0,0,0,0.7)" }}>
+            {sections.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => { setActive(s.id); setMobileMenuOpen(false); }}
+                style={{ display: "flex", alignItems: "center", gap: "10px", width: "100%", padding: "12px 1.5rem", background: active === s.id ? `${COLORS.accent}33` : "transparent", border: "none", borderLeft: active === s.id ? `3px solid ${COLORS.accent}` : "3px solid transparent", cursor: "pointer", color: active === s.id ? COLORS.accentLight : COLORS.textSecondary, fontSize: "0.95rem", fontFamily: "'Arial Black', sans-serif", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "left" }}
+              >
+                <span>{s.icon}</span><span>{s.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+      </header>
+
+      {/* HERO */}
+      <div style={styles.hero}>
+        <div style={styles.heroGrid} />
+        <h1 style={styles.heroTitle}>
+          <span style={styles.heroAccent}>DC2</span><br />
+          <span style={{ fontSize: "0.45em", color: COLORS.textSecondary, fontWeight: "400", letterSpacing: "0.35em", fontFamily: "'Arial', sans-serif" }}>Arquitectura y Urbanismo</span>
+        </h1>
+        <span style={styles.heroBadge}>Medellín · Colombia</span>
+      </div>
+
+      {/* MAIN CONTENT */}
+      <main style={styles.main} ref={contentRef}>
+        <div style={styles.content}>{renderSection()}</div>
+
+        {/* TABS MOBILE */}
+        {isMobile && (
+        <div style={{ borderTop: `1px solid ${COLORS.border}`, background: COLORS.bgCard, padding: "0.5rem 1rem", display: "flex", overflowX: "auto", gap: "4px", justifyContent: "center" }}>
+          {sections.map((s) => (
+            <button
+              key={s.id}
+              style={{
+                ...styles.navBtn(active === s.id),
+                whiteSpace: "nowrap",
+                fontSize: "0.72rem",
+                padding: "6px 10px",
+              }}
+              onClick={() => setActive(s.id)}
+            >
+              {s.icon} {s.label}
+            </button>
+          ))}
+        </div>
+        )}
+      </main>
+
+      {/* FOOTER */}
+      <footer style={styles.footer}>
+        <div style={styles.footerLogo}>DC2 STUDIO</div>
+        <div style={styles.footerSub}>Arquitectura y Urbanismo</div>
+        <div style={styles.footerDivider} />
+        <div style={styles.contactGrid}>
+          <div style={styles.contactItem}>
+            <div style={styles.contactIcon}>📞</div>
+            <span>3246800360</span>
+          </div>
+          <div style={styles.contactItem}>
+            <div style={styles.contactIcon}>✉️</div>
+            <span>dc2arquitecturayurbanismo@gmail.com</span>
+          </div>
+          <div style={styles.contactItem}>
+            <div style={styles.contactIcon}>📸</div>
+            <span>instagram.com/dc2.studio</span>
+          </div>
+        </div>
+        <div style={styles.footerDivider} />
+        <p style={styles.footerTagline}>Transformamos trámites en proyectos reales · Medellín y toda Colombia</p>
+      </footer>
+    </div>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<DC2App />);
+  </script>
+</body>
+</html>
